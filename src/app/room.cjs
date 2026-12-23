@@ -25,6 +25,21 @@ class Room {
  }
  persist(){if(this.file)save(this.file,JSON.stringify(this.chats))}
  changed(){++this.rev}
+ accessPath(){
+  const {cwd,selected}=this.state;
+  if(!this.key||!cwd||!selected)return null;
+  const fingerprint=hash(JSON.stringify([this.i,this.key,selected,p.resolve(cwd).toLowerCase()]));
+  return p.join(this.accessRoot||this.root,(this.terminal?'terminal-':'')+'chat-access-'+fingerprint+'.json')
+ }
+ restoreAccess(){
+  const file=this.accessPath();
+  this.state.full=false;
+  if(file)try{this.state.full=JSON.parse(fs.readFileSync(file,'utf8')).full===true}catch{}
+ }
+ rememberAccess(full){
+  const file=this.accessPath();
+  if(file)save(file,JSON.stringify({full:full===true}))
+ }
  async boot(){
   this.state.starting=true;this.state.error='';this.state.mcp=null;this.loaded.clear();
   try{
@@ -89,11 +104,11 @@ class Room {
      if(!Array.isArray(data))throw Error('فرمت تاریخچه نامعتبر است.');
      this.chats=data.map(c=>({...c,cwd:c.cwd||this.state.cwd}))
     }
-    this.file=target;this.state.selected=this.chats.find(c=>c.cwd===this.state.cwd)?.id;
+    this.file=target;this.state.selected=this.chats.find(c=>c.cwd===this.state.cwd)?.id;this.restoreAccess();
    }
   }
   this.state.account=a;this.state.error='';
-  if(a){this.state.pending=false;this.loginId=null}
+  if(a)this.endLogin()
   if(a){
    const fetching=this.limits();
    rpc.request('model/list',{limit:100}).then(r=>{
@@ -120,16 +135,28 @@ class Room {
   await Promise.all([this.identity(),this.mcp()])
  }
  async login(){
-  if(this.state.account||this.state.starting||this.state.busy)throw Error('وضعیت حساب را بررسی کن.');
+  if(this.state.account||this.state.pending||this.state.starting||this.state.busy)throw Error('وضعیت حساب را بررسی کن.');
   this.state.error='';
   const r=await this.rpc.request('account/login/start',{type:'chatgpt'});
   const url=new URL(r.authUrl);
   if(url.protocol!=='https:'||!['auth.openai.com','auth0.openai.com','chatgpt.com'].includes(url.hostname))throw Error('نشانی ورود معتبر نیست.');
-  this.loginId=r.loginId;this.state.pending=true;return url.href
+  this.loginId=r.loginId;this.state.pending=true;
+  this.loginTimer=setTimeout(()=>{if(this.loginId===r.loginId&&this.state.pending)this.cancel().catch(()=>{})},180000);
+  this.loginTimer.unref?.();
+  return url.href
+ }
+ endLogin(){
+  clearTimeout(this.loginTimer);
+  this.loginId=null;this.state.pending=false
  }
  async cancel(){
-  if(this.loginId)await this.rpc.request('account/login/cancel',{loginId:this.loginId});
-  this.loginId=null;this.state.pending=false
+  const loginId=this.loginId;
+  this.endLogin();this.state.error='';
+  if(loginId)try{await this.rpc.request('account/login/cancel',{loginId},4000)}catch{
+   if(!this.state.account&&!this.state.pending&&!this.state.busy){
+    this.rpc?.close?.();await this.boot()
+   }
+  }
  }
  async logout(){
   this.free();
@@ -141,7 +168,7 @@ class Room {
   this.free();if(id&&!this.chats.some(c=>c.id===id))throw Error('گفت‌وگو پیدا نشد.');
   const folder=this.chats.find(c=>c.id===id)?.cwd;
   if(folder&&folder!==this.state.cwd){this.state.cwd=require('./workspace.cjs').real(folder);this.state.full=false;this.loaded.clear()}
-  this.state.selected=id;this.changed()
+  this.state.selected=id;this.restoreAccess();this.changed()
  }
  remove(id){
   this.free();this.chats=this.chats.filter(c=>c.id!==id);
@@ -154,7 +181,14 @@ class Room {
   if(this.state.blocked&&this.state.limits?.some(x=>x.usedPercent>=100&&x.resetsAt*1000<Date.now()))await this.limits();
   this.free();
   if(this.state.blocked)throw Error('سهمیهٔ این حساب تمام شده. بعد از بازنشانی، سهمیه را تازه کن.');
-  if(typeof text!=='string'||(!text.trim()&&!attachment)||text.length>20000000)throw Error('پیام نامعتبر یا بزرگ‌تر از ۲۰ مگابایت است.');
+  const attachments=(Array.isArray(attachment)?attachment:attachment?[attachment]:[])
+   .map(f=>{
+    if(!f||typeof f.dataUrl!=='string'||!/^data:[^;,]+;base64,/i.test(f.dataUrl)||f.dataUrl.length>30000000)throw Error('Invalid attachment');
+    const mime=f.dataUrl.slice(5,f.dataUrl.indexOf(';')).toLowerCase();
+    return {name:String(f.name||'Attachment').slice(0,180),type:mime,dataUrl:f.dataUrl}
+   });
+  if(attachments.reduce((n,f)=>n+f.dataUrl.length,0)>30000000)throw Error('Attachments are too large.');
+  if(typeof text!=='string'||(!text.trim()&&!attachments.length)||text.length>20000000)throw Error('پیام نامعتبر یا بزرگ‌تر از ۲۰ مگابایت است.');
   if(model&&!this.state.models.some(x=>x.id===model))throw Error('مدل موجود نیست.');
   if(effort&&!['low','medium','high','xhigh'].includes(effort))throw Error('قدرت پاسخ نامعتبر است.');
   const cache=this.catalogCache;
@@ -175,22 +209,31 @@ class Room {
     if(!this.loaded.has(c.id)){await this.resume(c,opts);this.loaded.add(c.id)}
    }else if(!c){
     const {thread}=await rpc.request('thread/start',opts);
-    c={id:thread.id,cwd,updated:Date.now(),title:text.trim().replace(/\s+/g,' ').slice(0,65),messages:[]};this.chats.unshift(c);
-    if(this.native)this.attached=c.id;this.state.selected=c.id;this.loaded.add(c.id)
+    c={id:thread.id,cwd,updated:Date.now(),title:text.trim().replace(/\s+/g,' ').slice(0,65)||attachments[0]?.name||'New task',messages:[]};this.chats.unshift(c);
+    if(this.native)this.attached=c.id;this.state.selected=c.id;if(full)this.rememberAccess(true);this.loaded.add(c.id)
    }else if(!this.loaded.has(c.id)){
     await rpc.request('thread/resume',{threadId:c.id,...opts,excludeTurns:true});this.loaded.add(c.id)
    }
    if(this.stopRequested){this.state.busy=false;return}
    this.chats=[c,...this.chats.filter(x=>x!==c)];
-   c.updated=Date.now();this.state.since=Date.now();entered={role:'user',text};if(attachment&&typeof attachment.dataUrl==='string'&&attachment.dataUrl.length<30000000)entered.attachment={name:String(attachment.name||'Attachment').slice(0,180),type:String(attachment.type||'application/octet-stream'),dataUrl:attachment.dataUrl};c.messages.push(entered);this.changed();this.persist();
+   c.updated=Date.now();this.state.since=Date.now();entered={role:'user',text};if(attachments.length)entered.attachments=attachments;c.messages.push(entered);this.changed();this.persist();
    this.state.activity='Thinking';this.state.model=model||'';
-   const imagePath=/^image\//i.test(String(attachment?.type||''))?localImagePath(attachment):null;
-   if(imagePath)this.tempImages.add(imagePath);
-   const input=[{type:'text',text,text_elements:[]},...refs];
-   if(imagePath)input.push({type:'localImage',path:imagePath});
+   const input=[...(text.trim()?[{type:'text',text,text_elements:[]}]:[]),...refs];
+   for(const file of attachments){
+    if(!file.type.startsWith('image/'))continue;
+    const path=localImagePath(file);
+    if(!path)throw Error('Could not read the image.');
+    this.tempImages.add(path);
+    input.push({type:'localImage',path})
+   }
+   if(!input.length)throw Error('Add a message or an image.');
    const {turn}=await rpc.request('turn/start',{threadId:c.id,cwd,approvalPolicy:'never',sandboxPolicy:full?{type:'dangerFullAccess'}:{type:'readOnly',networkAccess:false},input,...(model?{model}:{}),...(effort?{effort}: {})});
    if(this.state.busy){this.turn=turn.id;if(this.stopRequested)await this.stop()}
-  }catch(e){if(entered&&c?.messages.at(-1)===entered){c.messages.pop();this.persist()}this.state.busy=false;this.turn=null;this.changed();throw e}
+  }catch(e){if(entered)this.clearImages();if(entered&&c?.messages.at(-1)===entered){c.messages.pop();this.persist()}this.state.busy=false;this.turn=null;this.changed();throw e}
+ }
+ clearImages(){
+  for(const file of this.tempImages){try{fs.unlinkSync(file)}catch{}}
+  this.tempImages.clear();
  }
  async stop(){
   if(!this.state.busy)return;
@@ -202,12 +245,12 @@ class Room {
   const s=this.state;
   if(m==='command/exec/outputDelta')return require('./workspace.cjs').taskEvent(this,m,x);
   if(m==='offline'){
-   s.error='اتصال به Codex قطع شد. روی تازه‌سازی بزن.';s.mcp=false;s.pending=false;s.busy=false;this.changed();return
+   this.endLogin();   s.error='اتصال به Codex قطع شد. روی تازه‌سازی بزن.';s.mcp=false;s.pending=false;s.busy=false;this.changed();return
   }
   if(m==='account/updated'&&s.pending&&x.authMode==='chatgpt')this.identity().catch(e=>s.error=readable(e));
   if(m==='account/login/completed'){
    if(this.loginId&&this.loginId!==x.loginId)return;
-   const was=s.pending;s.pending=false;this.loginId=null;
+   const was=s.pending;this.endLogin();
    if(x.success)this.identity().catch(e=>s.error=readable(e));
    else if(was)s.error='ورود انجام نشد. دوباره تلاش کن.';
   }
@@ -255,8 +298,8 @@ class Room {
    if(x.turn.status==='failed'||x.turn.error)arr.push({role:'error',text:readable(x.turn.error||'ارسال انجام نشد.')});
    if(x.turn.status==='interrupted')arr.push({role:'info',text:'پاسخ متوقف شد.'});
    s.busy=false;this.turn=null;this.changed();
-   for(const imagePath of this.tempImages){try{fs.unlinkSync(imagePath)}catch{}}
-   this.tempImages.clear();
+   this.clearImages();
+   
    try{this.persist()}catch{s.error='ذخیرهٔ محلی ممکن نشد.'}
    clearTimeout(this.poll);this.poll=setTimeout(()=>this.limits(),3500);
   }

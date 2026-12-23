@@ -45,8 +45,8 @@ async function showLocal(id){
  if($('#libraryList'))libScroll=$('#libraryList').scrollTop;
  if(view!=='codex')await page('codex');
  document.body.classList.remove('opened');
- libraryId=id;shown=[];older=null;loadingPage=false;recentList();
- work.innerHTML='<div class="panehead localHead"><button class="icon" data-act="backCodex" title="Back به chatsها">'+icon('arrow-right')+'</button><div><strong dir="auto">'+esc(x.title)+'</strong><small dir="ltr" title="'+esc(x.cwd)+'">'+esc(x.cwd||'Codex')+'</small></div><button class="icon end" title="Refresh messages" id="libReload" data-act="reloadCodex">'+icon('refresh-cw')+'</button><button class="primary continueBtn" data-act="continueCodex" data-id="'+esc(x.id)+'">Continue in ZoodAI</button></div><section id="localFeed"><div id="localBody"></div></section><div class="localFooter">'+icon('shield-check')+'This local Codex copy is read-only. Continue to open this thread live.</div>';
+ libraryId=id;renderDesk(row());shown=[];older=null;loadingPage=false;recentList();
+ work.innerHTML='<div class="panehead localHead"><button class="icon" data-act="backCodex" title="Back to chats">'+icon('arrow-right')+'</button><div><strong dir="auto">'+esc(x.title)+'</strong><small dir="ltr" title="'+esc(x.cwd)+'">'+esc(x.cwd||'Codex')+'</small></div><button class="icon end" title="Refresh messages" id="libReload" data-act="reloadCodex">'+icon('refresh-cw')+'</button><button class="primary continueBtn" data-act="continueCodex" data-id="'+esc(x.id)+'">Continue in ZoodAI</button></div><section id="localFeed"><div id="localBody"></div></section><div class="localFooter">'+icon('shield-check')+'This local Codex copy is read-only. Continue to open this thread live.</div>';
  await readLocal(false)
 }
 function localMessage(m,i){

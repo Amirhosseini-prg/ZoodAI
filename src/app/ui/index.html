@@ -1,25 +1,30 @@
 <!doctype html>
-<html dir="ltr" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZoodAI</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="library.css"><link rel="stylesheet" href="claude.css"></head>
-<body>
+<html dir="ltr" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZoodAI</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="library.css"><link rel="stylesheet" href="claude.css"><link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="workbench.css"><link rel="preload" href="reg.woff2" as="font" type="font/woff2" crossorigin></head>
+<body class="booting">
 <div id="shade" data-act="sidebar"></div>
 <aside>
- <div class="brand"><img src="logo.svg" width="33" height="33"><b>ZoodAI</b><button class="icon end" data-act="sidebar" title="Close sidebar" data-icon="panel-right-close"></button></div>
- <button class="new" data-act="new"><i data-icon="square-pen"></i>New chat <kbd class="end">Ctrl K</kbd></button>
- <div class="heading">Projects<button class="icon end" data-act="projects" title="Choose یا Add project" data-icon="folder-plus"></button></div>
- <div id="projects"></div>
- <div class="heading">Chats<button class="icon end" title="Search" data-act="search" data-icon="search"></button></div>
+ <div class="brand"><span class="lights" aria-hidden="true"></span><button class="icon" data-act="sidebar" title="Close sidebar" data-icon="panel-left-close"></button><button class="icon" id="prevTask" title="Previous task" data-icon="arrow-left"></button><button class="icon" id="nextTask" title="Next task" data-icon="arrow-right"></button></div>
+ <button class="new" data-act="new"><i data-icon="new-task"></i>New Task <kbd class="end">Ctrl K</kbd></button>
+ <button class="new" data-act="projects"><i data-icon="folder-plus"></i>Open Workspace</button>
+ <button class="new" data-act="extensions"><i data-icon="wand"></i>Skills</button>
+ <button class="new" id="teamButton" data-act="team"><i data-icon="layers"></i>Team<span class="end" id="teamState"></span></button>
+ <div class="heading"><button class="fold" aria-expanded="true" aria-controls="history"><i data-icon="chevron-down"></i>Chats</button><button class="icon end" title="Search chats" data-act="search" data-icon="search"></button></div>
  <input id="find" placeholder="Search chats..." hidden>
  <div id="history"></div>
- <footer><button data-act="note"><i data-icon="notebook-pen"></i>Shared notes<i class="end" data-icon="chevron-left"></i></button><button data-act="settings"><i data-icon="settings-2"></i>Account settings</button></footer>
+ <div class="heading"><button class="fold" aria-expanded="true" aria-controls="projects"><i data-icon="chevron-down"></i>Tasks</button><button class="icon end" data-act="projects" title="Choose or add project" data-icon="folder-plus"></button></div>
+ <div id="projects"></div>
+ <footer><button data-act="settings" class="profile" title="Settings"><img src="logo.svg" width="30" height="30">ZoodAI<i class="end" data-icon="settings"></i></button></footer>
 </aside>
 <main>
- <header><button id="expand" class="icon" data-act="sidebar" title="Show accounts" data-icon="panel-right-open"></button>
- <nav><button data-page="chat" class="chosen"><i data-icon="message-square"></i>Chat</button><button data-page="files"><i data-icon="folder"></i>Files</button><button data-page="terminal"><i data-icon="terminal"></i>Terminal</button></nav>
- <div class="end"></div><select id="accountSelect" title="Select account" aria-label="Select account"></select>
- <button id="agentMode" data-act="access"></button>
- <button class="command-open" data-act="commands" title="Commands (Ctrl + /)"><b dir="ltr">›_</b>Commands<kbd>Ctrl /</kbd></button>
- <button class="pill" data-act="note" title="Shared notes connection status"><span id="lamp"></span><span dir="ltr">MCP</span></button>
- <button class="icon" id="theme" data-act="theme" title="Toggle theme"></button></header>
+ <header><button id="expand" class="icon" data-act="sidebar" title="Show sidebar" data-icon="panel-right-open"></button>
+ <strong id="taskTitle" dir="auto"></strong><button id="folderChip" data-act="projects"></button><nav><button data-page="chat" class="chosen"><i data-icon="chat-lines"></i>Chat</button><button data-page="files"><i data-icon="folder"></i>Files</button><button data-page="terminal"><i data-icon="square-terminal"></i>Terminal</button></nav>
+ <button class="command-open icon" data-act="commands" title="Commands (Ctrl + /)" data-icon="ellipsis"></button>
+ <div class="end"></div><button id="accountSelect" aria-label="Select account" aria-haspopup="true" aria-expanded="false"></button>
+  <button id="agentMode" data-act="access"></button>
+ <button class="pill" data-act="note" title="Shared notes · MCP connection status"><span id="lamp"></span><span dir="ltr">MCP</span></button>
+ <button class="icon" id="theme" data-act="theme" title="Toggle theme"></button><button id="panelToggle" class="icon" title="Task details" aria-controls="inspector" data-icon="panel-right-close"></button></header>
+ <div id="accountMenu" hidden></div>
+ <section id="inspector" aria-label="Task details"></section>
  <section id="workspace" hidden></section>
  <section id="feed" hidden><div id="messages"></div></section>
  <div id="center">
@@ -29,23 +34,22 @@
  <textarea id="input" rows="1" dir="auto" maxlength="60000" placeholder="Write code, explore a project, or type / for commands…" aria-label="Message or command" autofocus></textarea>
  <div class="tools"><button class="icon" data-act="file" data-icon="plus" title="Attach file or image"></button>
  <button class="icon" data-act="extensions" data-icon="sparkles" title="Skills &amp; plugins" aria-label="Skills and plugins"></button><button id="access" data-act="access"></button>
- <button id="composerUsage" class="composerUsage" data-act="usageInline" data-id="usage" title="Selected account usage"><span class="usageRing"><i></i></span></button><button id="model" data-act="models" dir="ltr"><span>Codex</span><i data-icon="chevron-down"></i></button><button id="effort" data-act="efforts" title="Reasoning effort"><span>Effort: Default</span><i data-icon="chevron-down"></i></button>
- <input id="file" type="file" hidden accept="*/*">
+ <button id="composerUsage" class="composerUsage" data-act="usageInline" data-id="usage" title="Selected account usage"><span class="usageRing" id="usageRing"></span></button><button id="model" data-act="models" dir="ltr"><span>Codex</span><i data-icon="chevron-down"></i></button><button id="effort" data-act="efforts" title="Reasoning effort"><i data-icon="brain"></i><span>Default</span></button>
+ <input id="file" type="file" multiple hidden accept="*/*">
  <button class="end" id="send" data-act="send" title="Send message" data-icon="arrow-up"></button></div>
  </div>
  <div id="suggest"></div>
  <div id="notice"></div>
  </div>
- <div id="statusbar"><button data-act="projects" id="path"></button><span class="end" id="state"></span><button data-act="quick" data-id="usage" title="Account usage"><span id="usageRing" class="usageRing" aria-hidden="true"><i></i></span><span>Usage</span></button></div>
-</main>
+ </main>
 <dialog id="modal"><div class="dialoghead"><strong id="title"></strong><button data-act="close" class="icon end" title="Close" data-icon="x"></button></div><div id="content"></div></dialog>
 <div id="toast" hidden role="status"></div>
-<dialog id="commands" aria-label="Commandsی ZoodAI">
- <div class="cmdhead"><i data-icon="search"></i><input id="query" placeholder="Search commands or type a command…" dir="auto" role="combobox" aria-autocomplete="list" aria-controls="items" aria-expanded="true" aria-label="Searchی فرمان"><button id="dismiss" class="icon" title="Close" data-icon="x"></button></div>
+<dialog id="commands" aria-label="ZoodAI commands">
+ <div class="cmdhead"><i data-icon="search"></i><input id="query" placeholder="Search commands or type a command…" dir="auto" role="combobox" aria-autocomplete="list" aria-controls="items" aria-expanded="true" aria-label="Search commands"><button id="dismiss" class="icon" title="Close" data-icon="x"></button></div>
  <div id="items" role="listbox" aria-label="Commands"></div>
  <div class="cmdfoot"><span><kbd>↑ ↓</kbd> Choose</span><span><kbd>Enter</kbd> Run</span><span><kbd>Esc</kbd> Close</span><span id="scope" class="end"></span></div>
 </dialog>
-<script src="marked.js"></script><script src="purify.js"></script><script src="icons.js"></script><script src="ui.js"></script><script src="extras.js"></script><script src="commands.js"></script><script src="studio.js"></script><script src="library.js"></script></body></html>
+<script src="marked.js"></script><script src="purify.js"></script><script src="icons.js"></script><script src="glyphs.js"></script><script src="ui.js"></script><script src="desk.js"></script><script src="extras.js"></script><script src="commands.js"></script><script src="workbench.js"></script><script src="studio.js"></script><script src="library.js"></script></body></html>
 
 
 

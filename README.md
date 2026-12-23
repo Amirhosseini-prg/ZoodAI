@@ -1,72 +1,112 @@
 <div align="center">
-  <img src="src/app/ui/logo.svg" width="76" alt="">
+  <img src="docs/banner.png?v=2" width="878" alt="ZoodAI">
   <h1>ZoodAI</h1>
-  <p><strong>A Windows workspace for Codex conversations, project files and terminal commands.</strong></p>
+  <p><strong>Work with Codex on Windows. Switch accounts, review project changes and coordinate a team from one workspace.</strong></p>
   <p>Windows 10 / 11 · x64 · Node.js 22.12+ · WebView2</p>
   <p>
-    <a href="https://github.com/Amirhosseini-prg/ZoodAI/releases/latest/download/ZoodAI.exe"><img src="docs/desktop.svg" width="224" alt="Download Desktop for Windows"></a>
+    <a href="https://github.com/Amirhosseini-prg/ZoodAI/raw/refs/heads/main/build/ZoodAI.exe"><img src="docs/desktop.svg?v=20" width="224" alt="Download Desktop for Windows"></a>
     &nbsp;
-    <a href="https://github.com/Amirhosseini-prg/ZoodAI/releases/latest/download/ZoodAI-CLI.exe"><img src="docs/cli.svg" width="224" alt="Download CLI for Windows"></a>
+    <a href="https://github.com/Amirhosseini-prg/ZoodAI/raw/refs/heads/main/build/ZoodAI-CLI.exe"><img src="docs/cli.svg" width="224" alt="Download CLI for Windows"></a>
   </p>
-  <p><a href="https://github.com/Amirhosseini-prg/ZoodAI/releases/latest">Release notes</a> &nbsp; · &nbsp; <a href="https://github.com/Amirhosseini-prg/ZoodAI/releases/latest/download/SHA256SUMS.txt">SHA-256 checksums</a> &nbsp; · &nbsp; <a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#build-from-source">Build from source</a></p>
+  <p><a href="https://github.com/Amirhosseini-prg/ZoodAI/commits/main/">Commit history</a> &nbsp; · &nbsp; <a href="https://github.com/Amirhosseini-prg/ZoodAI/raw/refs/heads/main/build/SHA256SUMS.txt">SHA-256 checksums</a> &nbsp; · &nbsp; <a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#inside-the-workspace">Workspace</a> &nbsp; · &nbsp; <a href="#team-mode">Team mode</a> &nbsp; · &nbsp; <a href="#build-from-source">Build from source</a></p>
 </div>
 
-![ZoodAI in dark mode with project conversations, a command result and the message composer](docs/screenshots/chat.png)
+[![ZoodAI chat in dark mode with grouped actions, a file summary and the optional Workspace panel](docs/screenshots/chat.png?v=2)](docs/screenshots/chat.png?v=2)
 
-## Inside the workspace
-
-| Project files · Light theme | Command palette · Dark theme |
-| :---: | :---: |
-| [![Browse folders and attach a file to chat](docs/screenshots/files.png)](docs/screenshots/files.png) | [![Find a command by typing a few letters](docs/screenshots/commands.png)](docs/screenshots/commands.png) |
-
-<sub>Captured from the packaged desktop interface with sample projects and messages. Select a screenshot to enlarge it.</sub>
-
-- **Pick up a project** from its expandable conversation list or find it in Recent chats.
-- **Work across three profiles** with separate sign-ins, usage information and conversation history.
-- **Add context** with image previews, text files, project skills and available plugins.
-- **Follow the work** through command output, file changes and the integrated PowerShell or CMD terminal.
+<sub>All screenshots use the desktop UI with sample accounts, projects, messages and tool results. Select any image to enlarge it.</sub>
 
 > [!IMPORTANT]
-> ZoodAI is an independent Codex app-server client. The unsigned executables require a local Codex installation and Node.js. Check the requirements below before launching.
+> ZoodAI is an independent client for the Codex app-server. The Windows executables are unsigned and require local installations of Node.js and Codex.
 
 ## Requirements
 
-- Windows 10 or 11, x64, with .NET Framework 4.8 recommended.
-- [Node.js](https://nodejs.org/) 22.12 or later with support for node:sqlite. The launchers look for Node at `%ProgramFiles%\nodejs\node.exe`.
-- Codex Desktop or a compatible native `codex.exe` on PATH. The bridge checks `%LOCALAPPDATA%\OpenAI\Codex\bin` first. A shell wrapper alone will not work.
-- [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) for the desktop interface.
+- Windows 10 or 11, x64. .NET Framework 4.8 is recommended.
+- [Node.js](https://nodejs.org/) 22.12 or later with `node:sqlite`. Both launchers look for `%ProgramFiles%\nodejs\node.exe`.
+- Codex Desktop or a compatible native `codex.exe` on `PATH`. ZoodAI checks version folders under `%LOCALAPPDATA%\OpenAI\Codex\bin` first. A shell wrapper alone will not work.
+- [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) for the desktop app.
 - Internet access and a supported ChatGPT account for live requests.
 
 ## Quick start
 
-1. Download the executable you need. Compare its PowerShell hash with the matching entry in [SHA256SUMS.txt](https://github.com/Amirhosseini-prg/ZoodAI/releases/latest/download/SHA256SUMS.txt).
-2. Open **ZoodAI.exe**, open **Account settings**, and sign in through the browser. Add other accounts if needed.
-3. Choose a project. Expand its folder to view conversations or use the pen button for a new chat. Use **Ctrl+K** for a fresh conversation and **Ctrl+/** for commands.
-4. Choose a profile from the header. Check the project and access mode before sending a prompt. Start in **Read only**.
-5. Paste, drop, or pick an image. Click its thumbnail to preview, click the image to zoom, and press **Esc** to close. The composer accepts one attachment up to 20 MiB. Text attachments are included in the prompt. Arbitrary binary documents are not automatically parsed.
+1. Download [ZoodAI.exe](https://github.com/Amirhosseini-prg/ZoodAI/raw/refs/heads/main/build/ZoodAI.exe). In the download folder, run `Get-FileHash .\ZoodAI.exe -Algorithm SHA256` in PowerShell and compare the result with the same release’s `SHA256SUMS.txt`.
+2. Launch **ZoodAI.exe**. Select the gear at the bottom of the sidebar, choose **Sign in** beside an account, and finish in the browser.
+3. Select **Open Workspace** and choose a project folder. Use **New Task** or <kbd>Ctrl</kbd> + <kbd>K</kbd> to start a chat.
+4. Check the account in the header and the model and access mode below the message box. Try a first request in **Read only**.
 
-```powershell
-Get-FileHash .\ZoodAI.exe -Algorithm SHA256
-```
+> Find where this project handles keyboard shortcuts. List the relevant files and suggest one test for a missing edge case.
+
+## Accounts and appearance
+
+| Switch accounts from the header | Manage profiles and appearance in Settings |
+| :---: | :---: |
+| [![Account menu with four profiles and Codex Local](docs/screenshots/accounts.png?v=2)](docs/screenshots/accounts.png?v=2) | [![Settings with System, Light and Dark options and the Add account button](docs/screenshots/settings.png?v=2)](docs/screenshots/settings.png?v=2) |
+
+- **Add account** creates another profile. Select **Sign in** on its row. Each profile has its own sign-in, conversation history and usage limits. You can add more than three profiles.
+- **Manage** opens account details and sign-out controls. Select the small ring next to the model to check the active account’s usage, or run `/usage` for all profiles.
+- **Retry** restarts an unfinished browser sign-in. **Cancel** clears it without restarting ZoodAI. Pending sign-ins expire after three minutes.
+- **Appearance** defaults to **System** and follows Windows theme changes. Choose **Light** or **Dark** to override it. ZoodAI remembers that choice and whether **Chats** and **Tasks** are expanded.
+
+## Inside the workspace
+
+| Project files | Command palette |
+| :---: | :---: |
+| [![Light theme file browser with search, file filters and attachment buttons](docs/screenshots/files.png?v=2)](docs/screenshots/files.png?v=2) | [![Command palette filtered to project-related commands](docs/screenshots/commands.png?v=2)](docs/screenshots/commands.png?v=2) |
+
+| To do this | Use |
+| --- | --- |
+| Resume a conversation | **Chats** lists conversations for the selected profile. Use the magnifier to search. |
+| Browse local Codex sessions by project | Expand a folder under **Tasks**. Select a session to preview it. |
+| Open commands | Press <kbd>Ctrl</kbd> + <kbd>/</kbd> or type `/` in an empty message box. |
+| Browse or attach project files | Open **Files** in the header or use `/files`. Select **+** beside a text file to include it in chat. |
+| Review tool output | Expand an **actions** row, then a command. The collapsed row still shows how many actions failed. |
+| Review progress and edits | Select **Task details** at the right of the chat header. The optional **Workspace** panel shows the goal, recent actions and changes recorded in this chat. Select an entry to jump to its log. |
+| Run a local command | Open **Terminal** or use `/terminal`, then choose PowerShell or CMD. Each command runs in a separate process and requires **Full access**. |
+
+### Attachments and languages
+
+Select **+**, drop files onto the message box, or paste images. You can attach multiple images in one message, up to **20 MiB combined** across all attachments. Select a thumbnail to preview it, click the image to zoom, or use **×** to remove one attachment before sending. You can send images without a text prompt.
+
+ZoodAI includes the contents of text attachments in the prompt. It does not automatically extract text from arbitrary binary files. Persian messages use the bundled Vazirmatn font and support right-to-left text alongside English and code.
 
 ### Skills and plugins
 
-Open the sparkle button beside the composer, or type `/skills` or `/plugins`. Search, select one or more entries, then send your request. Click a selected tag to remove it.
+Open **Skills** in the sidebar, use the sparkle button beside the message box, or run `/skills` or `/plugins`. Search for entries and select the ones to include in your request. Select a tag to remove it before sending.
 
-On desktop startup ZoodAI discovers installed Codex plugins, copies enabled local package versions into each profile cache, and updates a managed section of each profile's config.toml. User skill directories can be linked through Windows junctions. Changes inside linked directories affect the original skills. Restart after changing local packages. Use the refresh button to reload the current project's catalog.
+On startup, ZoodAI discovers installed Codex plugins, copies enabled local package versions into each profile cache and updates a managed section of each profile’s `config.toml`. User skill directories can be linked through Windows junctions. Changes inside linked directories affect the original skills. Restart after changing local packages, then refresh the project catalog.
 
-Cloud integrations still require installation, permission and authentication for the selected account. **Unavailable** means the integration was discovered in Codex but is missing from this profile. Switching profiles does not transfer authorization or usage allowance.
+Cloud integrations require installation, permission and authentication for the selected account. **Unavailable** means Codex has the integration but the current profile lacks it.
 
 ### History and access
 
-- Each profile keeps its own sign-in and conversation state. Desktop and terminal history are separate.
-- Project history reads local Codex sessions. Use **Continue in ZoodAI** to resume a supported thread through the original Codex account. **Codex Local** uses that account directly. Avoid running the same thread in both clients simultaneously.
-- **Shared notes** exposes a common local note to the three profiles via MCP. Keep passwords, tokens and sensitive data out of it.
-- **Full access** allows file edits and command execution with your Windows user's permissions. Agent actions can run without further approval. Only enable this for trusted projects and instructions. Check generated commands and keep backups.
+New chats start in **Read only**. To allow edits, select the access control below the message box and choose **Enable full access**. ZoodAI remembers the choice for that chat, account and project folder across restarts. To revoke it, reopen the chat and select **Read only**.
+
+> [!WARNING]
+> **Full access** permits commands, network access and edits outside the project folder with your Windows user’s permissions. The agent can act without asking before each command. Enable it only for trusted work.
+
+**Codex Local** uses the original Codex account. Open a local session and select **Continue in ZoodAI** to resume a supported thread. Avoid running the same thread in both clients at once.
+
+**MCP** opens shared notes and connection status. All profiles can access the same note. Keep credentials and sensitive information out of it.
+
+## Team mode
+
+Give one prompt to a leader and follow each member’s work in its own chat. The leader assigns a task and an available model to each member, then summarizes the results.
+
+| Set up a team | Follow the work |
+| :---: | :---: |
+| [![New team dialog with one leader, two members and a single prompt](docs/screenshots/team.png?v=2)](docs/screenshots/team.png?v=2) | [![Team activity showing the leader and each member’s assignment, model and status](docs/screenshots/activity.png?v=2)](docs/screenshots/activity.png?v=2) |
+
+1. Open a project and sign in to at least two distinct ZoodAI accounts. Each needs an available model and remaining usage. **Codex Local** is separate from the team profiles.
+2. Select **Team** in the sidebar or type `/team`. Choose **Leader** and **Leader model**. Set **Count** to the number of members *in addition to* the leader, then check the accounts you want.
+3. Enter **Prompt for the leader** and choose **Start team**. For a leader and two members, try the example below.
+4. Reopen **Team** to see assignments, select a participant to open their chat, or use **Stop team**. The leader’s chat contains the final summary.
+
+> Review project search. Have one member check keyboard accessibility and another look for missing tests. Summarize the highest-priority fixes.
+
+The leader stays read-only. Members start read-only unless you select **Allow full access for member chats**. Members work concurrently in the same folder, so give them separate files to edit. Only one team can run at a time. Team activity lasts for the current app session, and each chat remains in its account’s history.
 
 ## Terminal
 
-Run these commands from the repository root in PowerShell. If you downloaded only the CLI, run it directly from your download folder.
+The standalone CLI has its own history, separate from desktop chats. From the repository root, run either command in PowerShell. If you downloaded the CLI separately, use `.\ZoodAI-CLI.exe` in the download folder.
 
 ```powershell
 .\build\ZoodAI-CLI.exe --help
@@ -75,11 +115,11 @@ Run these commands from the repository root in PowerShell. If you downloaded onl
 
 | Command | Action |
 | --- | --- |
-| `/login 1`, `/switch 2` | Sign in or select a profile |
+| `/login 1`, `/cancel 1`, `/switch 2` | Sign in, cancel a pending login or select a profile |
 | `/usage`, `/refresh` | Check usage and refresh account status |
-| `/project 1` | Choose a project |
-| `/new`, `/history`, `/open 1` | Manage terminal conversations |
-| `/access read`, `/access full` | Set project permissions |
+| `/projects`, `/project 1` | List projects and select one by number |
+| `/new`, `/history`, `/open 1` | Start, list or resume CLI chats |
+| `/access read`, `/access full` | Change the current chat’s permissions |
 | `/stop`, `/help` | Interrupt a response or list commands |
 
 ## Build from source
@@ -104,18 +144,19 @@ npm test
 node .\tests\agent-test.cjs
 ```
 
-The first test uses simulated accounts and checks isolation, usage, streaming, permissions and resume. The second runs the installed Codex app-server against a local mock model. It enables full access for a temporary test project and writes a small proof file there. Neither test requires a paid model call. The build verification script checks both executable hashes and compares packaged resources with the source tree.
+`npm test` uses simulated accounts to check profile isolation, login recovery, multi-image messages, saved permissions, streaming and team coordination. `agent-test.cjs` runs the installed Codex app-server against a local mock model. It enables full access for a temporary project and writes a small proof file there. Neither command needs a paid model call. The build verification script checks executable hashes and compares the embedded files with the source tree.
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| [build/](build/) | Windows executables and SHA-256 manifest |
+| `build/` | Locally built Windows executables and SHA-256 manifest |
 | [src/Launcher.cs](src/Launcher.cs) | Extracts the embedded bundle and starts the desktop host or CLI |
 | [src/Host.cs](src/Host.cs) | Windows Forms and WebView2 host |
-| [src/app/](src/app/) | Node service, Codex bridge, profiles, workspace, history, extensions, MCP notes and CLI |
+| [src/app/](src/app/) | Node service, Codex bridge, profiles, team coordination, workspace, history, extensions, MCP notes and CLI |
 | [src/app/ui/](src/app/ui/) | Desktop interface, styles, icons, fonts and Markdown rendering |
 | [src/vendor/](src/vendor/) | WebView2 assemblies, loader and notices |
+| [docs/screenshots/](docs/screenshots/) | Desktop UI examples with sample data |
 | [tests/](tests/) | Local checks and bundle verification |
 
 ## Data and troubleshooting
@@ -124,7 +165,7 @@ The desktop host starts a loopback HTTP service with a per-launch token. Prompts
 
 | Location | Purpose |
 | --- | --- |
-| `%LOCALAPPDATA%\TrioDesk\data` | Profile homes, authentication, history, preferences and shared notes |
+| `%LOCALAPPDATA%\TrioDesk\data` | Profile homes, authentication, history, per-chat permissions, appearance and shared notes |
 | `%LOCALAPPDATA%\ZoodAI` | Extracted client versions and WebView2 data |
 | `%USERPROFILE%\.codex` | Original Codex installation data, plugins, skills and sessions |
 | `%TEMP%\zoodai-images` | Temporary image files, normally removed after a completed turn |

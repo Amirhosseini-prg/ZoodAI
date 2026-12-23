@@ -1,0 +1,261 @@
+﻿body,body.light{
+ --rail:clamp(280px,24.7vw,310px);
+ --base:#181818;--side:#1b1b1b;--surface:#262626;--f:#dedede;
+ --muted:#a2a2a2;--hint:#888;--border:#ffffff19;--hover:#ffffff0d;
+ --accent:#29a9dc;--a:#29a9dc;--ok:#00cc77;--inverse:#141414;
+ font:13.5px/1.48 "Segoe UI",vazir,sans-serif;background:var(--side);padding:8px;
+}
+body.light{--base:#fff;--side:#f5f5f5;--surface:#f7f7f7;--f:#242424;--muted:#606060;--hint:#707070;--hover:#0001;--border:#0002;--ok:#078251;--inverse:white;--accent:#007caf}
+main{background:var(--base);border:1px solid var(--border);border-radius:15px;overflow:hidden}
+body main:before{display:none}
+aside{width:248px;border:0;box-shadow:none;padding:0 10px 0 0}
+.brand{height:51px;gap:4px;padding-left:22px}
+.lights{width:12px;height:12px;border-radius:50%;background:#ff6058;box-shadow:24px 0 #ffbd2e,48px 0 #28c840;margin-right:60px}
+aside .new,footer button{display:flex;align-items:center;justify-content:flex-start;background:none;border:0;border-radius:9px;gap:9px;height:36px;padding:0 11px;font-size:14px;font-weight:600;color:var(--f)}
+aside .new:hover,footer button:hover,.history.selected,.projectChat:hover{background:var(--hover)}
+aside svg,header svg,.tools svg,#inspector svg,.changes svg{width:15px;height:15px;stroke-width:1.55;flex:none}
+.heading{margin:14px 9px 5px;color:var(--hint);font-size:13px}
+#projects{flex:1 1 auto;min-height:44px;max-height:none;overflow:auto}
+#history{flex:1 1 24%;min-height:52px;max-height:none;border:0;padding:0}
+.projectTreeHead,.projectChat,.history,.recentChat{min-height:32px;border-radius:9px;font-size:13px}
+footer{display:flex;flex-direction:column-reverse;border:none;padding:3px 0;margin-top:4px}
+footer .profile{height:43px}footer img{border-radius:50%;background:#a5c9d6}
+header{height:48px;gap:7px;padding:0 13px 0 16px}
+#taskTitle,#folderChip span,#inspector button span:first-of-type:not(.delta),.changes button span:first-of-type{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#taskTitle{flex:0 1 auto;font-size:14px}
+#folderChip,header #accountSelect,header #agentMode,header .pill{background:var(--hover);border:1px solid var(--border);color:var(--f);border-radius:10px;padding:4px 8px;height:27px;font-size:12px;gap:5px}
+#folderChip{max-width:155px;flex-shrink:0}
+header #accountSelect{min-width:0;width:116px;appearance:auto;text-overflow:ellipsis}
+header #agentMode,header .command-open,header nav button{font-size:0;gap:0;padding:5px;flex:none}
+header #agentMode svg:last-child,header .command-open kbd,nav .chosen:after{display:none}
+header nav{order:2;align-items:center;gap:4px}
+header nav button svg{display:block}
+header nav button.chosen,header button:hover,header #panelToggle[aria-expanded=true]{background:var(--border);border-radius:7px;color:var(--f)}
+#panelToggle{order:3;display:none}
+#center,#messages{width:min(760px,calc(100% - 32px))}
+#messages{direction:ltr;line-height:1.48;font-size:13.5px;padding:24px 15px 12px}
+#messages .msg,#messages .msg>div,#messages .msg p,#messages .msg li{direction:inherit;text-align:start;unicode-bidi:plaintext}
+#messages .msg{margin-bottom:18px}
+#messages p{margin:0 0 15px}
+#messages .log{background:none;border:0;margin:6px 0 13px;color:var(--muted)}
+#messages .log summary{padding:5px 0;font-size:13px}
+#messages code{background:var(--surface);color:var(--f);border-radius:4px}
+#composer,body:not(.light) #composer{border-radius:16px;background:var(--surface);border:1px solid var(--border);box-shadow:none;padding:11px 12px}
+body #composer:focus-within{border-color:color-mix(in srgb,var(--f) 21%,transparent)}
+#composer #input{min-height:40px;padding:0;font:14px/1.6 "Segoe UI",vazir,sans-serif;text-align:start!important;direction:ltr!important;unicode-bidi:plaintext}
+.tools{gap:4px;margin-top:8px;flex-wrap:wrap}
+.tools #composerUsage{margin-left:auto}
+.tools #send{margin:0 0 0 3px;background:#10698d;color:white;border-radius:9px;width:27px;height:27px;padding:0;justify-content:center}
+.tools #send:hover{background:#108aba}
+.tools #model,.tools #effort,.tools #access{font-size:12.5px;color:var(--f);padding:5px;gap:4px}
+.tools #access.full{color:#e8a458}
+
+#hero h1{font-size:29px;letter-spacing:-.7px}
+#inspector,.changes{border:1px solid var(--border);background:var(--surface);border-radius:16px;font-size:13px;color:var(--muted)}
+#inspector{display:none;position:absolute;top:60px;right:13px;width:var(--rail);max-height:calc(100% - 85px);overflow:auto;padding:16px;box-shadow:0 2px 6px #0001}
+#inspector hr{border:0;border-top:1px solid var(--border);margin:14px -7px}
+#inspector p{color:var(--f);overflow-wrap:anywhere;line-height:1.4;margin:13px 0 4px}
+#inspector button,.changes button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 2px;color:var(--f);font-size:13px}
+#inspector button:hover,.changes button:hover{background:var(--hover)}
+#inspector .step{align-items:flex-start;color:var(--muted)}
+#inspector .step span:first-of-type{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere}
+#inspector .done span{text-decoration:line-through;opacity:.72}
+.done svg,.delta{color:var(--ok)}
+.live svg{color:var(--accent)}
+.failed svg,.delta em{color:#f05656;font-style:normal}
+.delta{margin-left:auto;white-space:nowrap;font-size:12px}
+.changes{overflow:hidden;background:color-mix(in srgb,var(--surface) 52%,var(--base));color:var(--f)}
+.changes strong,.changes button{display:flex;padding:11px 16px;gap:9px}
+.changes strong{background:var(--surface)}
+.changes strong .delta{margin:0}
+@media(min-width:1120px){
+ .chat #panelToggle{display:flex}
+ .chat.detailsOpen #inspector{display:block}
+ .chat.detailsOpen #feed,.chat.detailsOpen #center{margin-right:calc(var(--rail) + 14px)}
+ .chat.detailsOpen #center{width:calc(100% - var(--rail) - 46px);margin-left:16px}
+ .chat.detailsOpen #messages{width:calc(100% - 32px)}
+}
+body:has(#workspace:not([hidden])) #inspector,body:has(#workspace:not([hidden])) #panelToggle{display:none}
+@media(max-width:980px){
+ #folderChip{display:none}
+ header{gap:3px;padding:0 7px}
+ header #accountSelect{width:90px}
+}
+@media(max-height:650px){
+ .brand{height:38px}aside .new,footer button{height:29px}.heading{margin-block:3px}
+}
+@media(max-width:780px){.opened aside{inset:0 auto 0 0;padding:8px}}
+#inspector button,.changes button{justify-content:flex-start}
+#projects:has(>.empty:only-child){flex:0 1 auto}
+#composer #input:dir(rtl){direction:rtl!important}
+#inspector{z-index:2}
+@media(max-width:1119px){
+ .chat #panelToggle{display:flex}
+ .chat.detailsOpen #inspector{display:block;box-shadow:0 10px 38px #0005}
+}
+@media(min-width:1120px){
+ .chat.detailsOpen #center{max-width:860px;margin-left:auto;margin-right:calc(var(--rail) + 14px + max(0px,(100% - var(--rail) - 890px)/2))}
+ .chat.detailsOpen #messages{max-width:860px}
+}
+.lights:has(button){display:flex;gap:12px;width:auto;background:none;box-shadow:none;margin-right:12px}
+.lights button{width:12px;height:12px;padding:0;border-radius:50%;background:#ff6058}
+.lights button:nth-child(2){background:#ffbd2e}
+.lights button:last-child{background:#28c840}
+
+/* Compact window chrome and single usage control */
+body:not(.light){--side:#1b1b1b;--base:#181818;--surface:#262626;--f:#dcdcdc;--muted:#989898;--border:#ffffff18}
+
+body.chat #center{margin-block:0 16px}
+#composer{padding:10px 12px 12px}
+#composer .tools{min-height:28px;gap:7px;margin-top:7px}
+#composer .tools #composerUsage{width:26px;height:26px;display:grid;place-items:center;padding:0;border:0;background:transparent;box-shadow:none}
+#composerUsage .usageRing{position:relative;display:block;width:14px;height:14px;padding:0;border-radius:50%;border:0;background:conic-gradient(var(--muted) calc(var(--usage,0)*1%),color-mix(in srgb,var(--f) 16%,transparent) 0);mask:radial-gradient(closest-side,transparent 58%,#000 68%);transform:none}
+#composerUsage .usageRing::before,#composerUsage .usageRing::after,#composerUsage .usageRing i{display:none}
+#composer .tools #effort{border:0;box-shadow:none;background:none}
+#composer .tools #send{height:26px;width:26px}
+#input::placeholder{color:color-mix(in srgb,var(--f) 35%,transparent)}
+#messages{font:500 13.5px/1.45 "Segoe UI",vazir,sans-serif;letter-spacing:-.13px;padding:24px 15px}
+#messages .msg.assistant{position:relative;margin:0 0 20px}
+#messages .msg.assistant p{margin:0 0 16px}
+#messages .assistant>button[data-act=copy]{position:absolute;inset:auto 0 -21px auto;opacity:0}
+#messages .assistant:is(:hover,:focus-within)>button[data-act=copy]{opacity:1}
+#messages .log summary{gap:9px;font-weight:500;line-height:20px;justify-content:flex-start}
+#messages .log:not([open]) summary>small{margin-left:auto;opacity:0}
+#messages .log:hover summary>small{opacity:1}
+#messages .log:not(.bad,.running) summary i{color:var(--muted)}
+#messages .changes{margin-top:20px}
+#messages .changes button{padding:10px 17px;min-height:41px}
+#messages .changes strong{padding:11px 16px;min-height:40px}
+@media(min-width:1120px){
+ .chat.detailsOpen #center{width:calc(100% - var(--rail) - 30px)}
+ .chat.detailsOpen #messages{width:calc(100% - 16px);margin-left:max(16px,(100% - 844px)/2);padding-right:25px}
+}
+
+body.light{--surface:#f6f6f6;--side:#f3f3f3;--f:#242424;--muted:#676767;--accent:#007ba4}
+
+header,.brand{user-select:none}
+header #taskTitle{max-width:45%;overflow:hidden;white-space:nowrap;font-weight:600}
+header .command-open{display:flex}
+header #folderChip{background:color-mix(in srgb,var(--f) 9%,transparent);border:none;border-radius:20px;gap:6px}
+header #folderChip svg{width:12px;color:var(--muted)}
+header .pill{gap:4px;padding-inline:6px;font-size:11px}
+header #agentMode,header .icon,header nav button{width:27px;height:27px;justify-content:center;color:var(--muted);border:0}
+header .lights{margin:0 10px 0 0}
+#taskTitle{cursor:default}
+.resizeEdge{position:fixed;z-index:90}
+.resizeEdge.n,.resizeEdge.s{height:5px;left:8px;right:8px}
+.resizeEdge.w,.resizeEdge.e{width:5px;top:8px;bottom:8px}
+.resizeEdge:is(.nw,.ne,.sw,.se){width:9px;height:9px}
+.resizeEdge:is(.w,.nw,.sw){left:0}
+.resizeEdge:is(.e,.ne,.se){right:0}
+.resizeEdge:is(.n,.nw,.ne){top:0}
+.resizeEdge:is(.s,.sw,.se){bottom:0}
+.appearance{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;background:var(--surface);padding:10px 13px;border-radius:12px;gap:10px}
+#appearance{background:var(--base);color:var(--f);border:1px solid var(--border);padding:6px 12px;border-radius:8px;min-width:135px}
+#projects .projectTree{background:transparent}
+#projects .projectTreeHead{padding:4px 10px;gap:8px;color:var(--muted);font-weight:550;background:transparent}
+#projects .projectTreeHead>svg{color:inherit;width:15px}
+#projects .treeChevron,#projects summary>small,#projects .projectChat>svg{display:none}
+#projects .projectChats{padding:0;margin:0;border:0}
+#projects .projectChat{height:32px;margin-block:2px;color:var(--f);font-size:13.5px;font-weight:500;gap:10px;padding:4px 8px 4px 14px}
+#projects .projectChat span{min-width:0;flex:1}
+#projects .projectChat small{font-size:12px;color:var(--muted);margin-left:auto}
+#projects .projectChat:before{content:'';width:6px;height:6px;border-radius:50%;flex:none}
+#projects .projectChat.current:before{background:#00b6f0}
+#projects .projectChat.current,#projects .projectChat:hover,#projects .projectTreeHead:hover{background:var(--border)}
+#projects .treeNew{color:var(--muted)}
+body .brand{height:51px}
+.brand .icon{color:var(--muted)}
+aside .new kbd{opacity:.42}
+#history{flex:0 1 19vh;min-height:42px}
+footer .profile{font-size:13.5px}
+#feed{mask-image:linear-gradient(to bottom,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+#messages .log summary{color:var(--muted);font-size:13.5px;min-height:24px;padding:0;gap:8px}
+#messages .log summary b{font-weight:600}
+#messages .log summary i:not(.fileBadge){width:16px;height:16px;background:none;color:inherit}
+#messages .log summary svg{width:15px;height:15px;stroke-width:1.55;color:inherit}
+#messages .log summary span{flex:0 1 auto;color:var(--hint);font:13px Consolas,monospace}
+#messages .log summary .fileNames{font:500 13px "Segoe UI",vazir,sans-serif;color:var(--f)}
+#messages .log{margin-block:20px}
+#messages .fileBadge{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:12px;height:12px;flex:none;border-radius:1px;font:800 7px "Segoe UI";color:#161616;margin-right:6px}
+#messages .msg.user{border-radius:16px;background:var(--surface);padding:10px 14px;font-weight:400;margin-left:auto;margin-right:0}
+#messages .msg.assistant>div{font-weight:400;line-height:1.45}
+#messages .msg.assistant code{padding:2px 5px}
+#composer .tools #model,#composer .tools #effort,#composer .tools #access{font:600 13px "Segoe UI",vazir,sans-serif}
+#composer .tools #model span{max-width:140px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#composer .tools #model svg,#composer .tools #access svg:last-child{width:12px;color:var(--muted)}
+#composer .tools #effort svg{width:16px;height:16px}
+#composer .tools #composerUsage{margin-left:auto}
+#composerUsage .usageRing{box-shadow:none}
+#composer .inlineMenu{left:auto;right:48px;bottom:48px;max-height:min(350px,48vh);overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:6px;min-width:185px;max-width:90%}
+#composer .inlineMenu.model{right:117px}
+#composer .inlineUsageMenu{right:125px;min-width:240px;padding:14px}
+#composer .inlineMenu button{border-radius:7px;padding:7px 10px;font-size:13px}
+#composer .inlineMenu button:hover{background:var(--hover);transform:none}
+#composer .inlineMenu svg{width:14px;height:14px}
+#attachment:not([hidden]),.mediaGrid{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:5px 7px 7px 0;background:none;max-height:24vh;overflow:auto;max-width:100%}
+#attachment:not([hidden]){width:100%;margin-bottom:0;justify-content:flex-start;overflow-x:hidden}
+.mediaGrid{max-height:none;overflow:visible}
+.mediaGrid:has(:nth-child(2)) .chatAttachment{width:120px;height:100px;object-fit:cover;margin:0}
+.draftFile{position:relative;max-width:100%;margin-right:3px}
+#attachment .draftFile>.icon{position:absolute;top:-3px;right:-5px;width:18px;height:18px;padding:2px;border-radius:50%;background:var(--base);border:1px solid var(--border)}
+.draftFile .fileAttachment{display:flex;gap:6px;padding:6px 13px 6px 6px;background:var(--hover);border-radius:6px;overflow-wrap:anywhere;white-space:normal}
+body:not(.chat) #center{width:min(650px,calc(100% - 40px));padding-bottom:4vh}
+#hero h1{font-size:27px;font-weight:550;letter-spacing:-.6px}
+#hero{margin-bottom:20px}
+#heroFolder{font-size:13px;gap:6px;max-width:100%}
+#heroFolder bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#suggest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+#suggest button{justify-content:flex-start;border-radius:12px;padding:15px 12px;background:var(--surface);color:var(--f);font-size:13px}
+#suggest button svg{color:var(--muted);width:15px;height:15px}
+#suggest button:hover{background:var(--hover);border-color:var(--border)}
+@media(max-width:940px){
+ header #accountSelect{width:96px}
+ header .pill span:last-child{display:none}
+ #composer .tools{gap:3px}
+ #composer .tools #model span{max-width:91px}
+}
+
+#accountSelect{flex:none}
+#messages .log summary i svg{color:inherit}
+#messages .log summary span{font-size:13px}
+#inspector .step.done span{color:var(--hint)}
+#messages .log summary u{text-decoration:underline dotted;color:var(--hint)}
+#messages .log summary .fileNames{display:flex;align-items:center}
+#messages .msg.assistant>div,#localBody .msg{font-size:14px;letter-spacing:-.16px}
+#messages .msg.assistant p,#localBody .msg p{line-height:1.43}
+#messages .msg.user>div{max-width:100%}
+#messages .msg p:dir(rtl),#localBody .msg:dir(rtl){direction:rtl}
+#messages .msg pre,#localBody .msg pre{direction:ltr;unicode-bidi:isolate}
+#localBody{max-width:760px;line-height:1.46}
+#localBody .msg{unicode-bidi:plaintext;text-align:start;margin:5px 0 18px;font-weight:400}
+.localHead div{text-align:start}
+.localHead strong{font-size:14px}
+.localHead .continueBtn{background:var(--accent);color:white;border-radius:10px;padding:8px 12px}
+#localBody .question .msg{margin-left:auto}
+#localBody .byline{justify-content:flex-start;font-size:12px;color:var(--muted)}
+#localBody .question .byline{justify-content:flex-end}
+#localBody .byline button{opacity:0}
+#localBody article:is(:hover,:focus-within) button{opacity:1}
+#messages .log summary .fileBadge{margin-left:5px}
+#messages .log summary .fileBadge:first-child{margin-left:0}
+#projects .projectChat{font-weight:400;font-size:14px}
+#projects .projectChat.current{font-weight:550}
+#composer .tools .icon{width:26px;height:26px}
+#composer .tools .icon svg{width:15px;height:15px}
+#composer .tools #send svg{width:16px;height:16px;stroke-width:1.6}
+#composer #input{min-height:44px}
+#center #composer{border-color:color-mix(in srgb,var(--f) 14%,transparent);box-shadow:none}
+#center #composer:focus-within{border-color:color-mix(in srgb,var(--f) 20%,transparent)}
+#composer .tools #access.full{color:var(--f)}
+body.light #composer .tools #access.full{color:#80501f}
+#input:placeholder-shown{direction:ltr}
+.chat #suggest{display:none}
+body.light .delta{color:#00794d}
+body.light .delta em{color:#bd2424}
+body.light #messages code{background:#eee}
+@media(max-width:980px){
+ #accountSelect{width:99px}
+ header #taskTitle{flex-shrink:1}
+ header nav{gap:1px}
+}

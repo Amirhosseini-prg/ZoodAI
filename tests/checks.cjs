@@ -29,6 +29,18 @@ class Fake{
  assert.deepEqual(one.current.messages.map(x=>x.text),['one','hello']);assert.equal(two.chats.length,0);
  const fresh=new Room(root,1,Fake);await fresh.boot();assert.equal(fresh.current.messages[1].text,'hello');
  await fresh.start('next');assert(fresh.rpc.calls.includes('thread/resume'));await fresh.stop();assert(!fresh.state.busy);
+ const photos=['first','second'].map(name=>({name:name+'.png',type:'image/png',dataUrl:'data:image/png;base64,'+Buffer.from(name).toString('base64')}));
+ await fresh.start('',null,null,photos);
+ const pics=fresh.rpc.turnOpts.input.filter(x=>x.type==='localImage');
+ assert.deepEqual(pics.map(x=>fs.readFileSync(x.path,'utf8')),['first','second']);
+ assert.deepEqual(fresh.current.messages.at(-1).attachments,photos);
+ await fresh.stop();
+ assert(pics.every(x=>!fs.existsSync(x.path)));
+ await assert.rejects(fresh.start('',null,null,[]));
+ await fresh.start('legacy',null,null,photos[0]);
+ assert.equal(fresh.rpc.turnOpts.input.filter(x=>x.type==='localImage').length,1);
+ await fresh.stop();
+ console.log('PASS: multiple photos, image-only message, cleanup, legacy photo');
  await fresh.logout();assert(!fresh.current);assert.equal(fresh.chats.length,0);
  fresh.rpc.user='different';await fresh.identity();assert.equal(fresh.chats.length,0);
  const ws=require('../src/app/workspace.cjs');

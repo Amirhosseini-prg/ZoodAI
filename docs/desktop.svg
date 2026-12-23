@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="246" height="56" viewBox="0 0 246 56" role="img" aria-label="Download Desktop">
- <rect x="1" y="1" width="244" height="54" rx="13" fill="#df896a" stroke="#c96e50"/>
- <g fill="none" stroke="#211715" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M29 17v15m-6-6 6 6 6-6M19 33v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4"/></g>
- <text x="54" y="34" fill="#211715" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="17">Download Desktop</text>
+ <rect x="1" y="1" width="244" height="54" rx="13" fill="#7CB2F4" stroke="#5798E5"/>
+ <g fill="none" stroke="#102641" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M29 17v15m-6-6 6 6 6-6M19 33v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4"/></g>
+ <text x="54" y="34" fill="#102641" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="17">Download Desktop</text>
 </svg>

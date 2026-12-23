@@ -44,7 +44,7 @@ class Original extends Room{
    if(this.state.selected!==id||this.key!==key){this.console=[];this.state.full=false}
    this.key=key;this.chats=[{id,title:info.title,cwd,messages}];
    Object.assign(this.state,{selected:id,title:info.title,cwd,account,original:true,selectedModel:thread.model||'',before:next,blocked:false,limits:null,limitError:false,updated:null,models:[],error:'',busy:false});
-   this.changed();
+   this.restoreAccess();this.changed();
    this.rpc.request('model/list',{limit:100}).then(x=>{if(this.key===key)this.state.models=x.data.filter(v=>!v.hidden).map(v=>({id:v.model,name:v.displayName,default:v.isDefault}))}).catch(()=>{});
    this.limits();
    return this.snapshot()
@@ -105,7 +105,7 @@ class Original extends Room{
    const fork=await this.rpc.request('thread/fork',{threadId:c.id,excludeTurns:true,cwd:c.cwd,sandbox:opts.sandbox,approvalPolicy:'never'},60000);
    thread=fork.thread;cwd=thread.cwd;
    const parentId=c.id;c.id=thread.id;c.title=(c.title||'گفت‌وگوی Codex')+' · ادامه در ZoodAI';
-   this.state.selected=thread.id;this.state.forkedFrom=parentId;
+   this.state.selected=thread.id;this.state.forkedFrom=parentId;if(this.state.full)this.rememberAccess(true);
   }
   if(thread.id!==c.id&&!this.state.forkedFrom)throw Error('Codex گفت‌وگوی متفاوتی برگرداند. پیامی ارسال نشد.');
   if(!same(real(cwd||thread.cwd),real(c.cwd)))throw Error('Codex مسیر پروژهٔ متفاوتی برگرداند. پیامی ارسال نشد.');

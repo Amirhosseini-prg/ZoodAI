@@ -121,6 +121,8 @@ function bind(r,dir){
 function access(r,b){
  r.free();
  if(!r.state.cwd||!same(real(r.state.cwd),b.cwd))throw Error('اول پوشهٔ پروژه را انتخاب کن.');
+ if('thread' in b&&b.thread!==r.state.selected)throw Error('Chat changed. Reopen access settings.');
+ r.rememberAccess?.(b.full===true);
  r.state.full=b.full===true;
  r.loaded.clear();r.changed()
 }

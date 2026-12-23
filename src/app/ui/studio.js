@@ -2,31 +2,36 @@
 const shortPath=path=>path?.split(/[\\/]/).filter(Boolean).pop()||'';
 const row=()=>rooms[active],work=$('#workspace');
 const pathButton=(x,n)=>'<button class="project '+(x.dir===row().cwd?'here':'')+'" data-act="chooseDir" data-id="'+esc(x.dir)+'" title="'+esc(x.dir)+'">'+icon(x.source==='codex'?'folder-code':x.source==='custom'?'folder':'folder-open')+'<span dir="auto">'+esc(englishTitle(x.name))+'</span>'+(n?'<small class="end">'+(x.source==='custom'?'Local':'Codex')+'</small>':'')+'</button>';
-let projects=[],view='chat',browse='',offset=0,queryFile='',kind='',epoch=0,preview=null,lastView='',consoleDraft=['','',''],previous='',shell='powershell';
+let projects=[],view='chat',browse='',offset=0,queryFile='',kind='',epoch=0,preview=null,lastView='',consoleDraft=['','','',''],previous='',shell='powershell';
 const projectName=()=>projects.find(x=>x.dir===row().cwd)?.name||shortPath(row().cwd)||'Select a project';
 const clockText=t=>{const secs=Math.max(0,Math.floor((Date.now()-t)/1000));return Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')};
 const clockTick=()=>document.querySelectorAll('time[data-at]').forEach(t=>t.textContent=clockText(+t.dataset.at));
 setInterval(clockTick,1000);
 function toolRow(m,open=false){
- const live=m.status==='inProgress',failed=['declined','failed','interrupted'].includes(m.status),sec=m.duration==null?'':(m.duration/1000).toFixed(1)+'s';
- return '<details class="log '+(live?'running':failed?'bad':'')+'" data-key="'+esc(m.id)+'" '+(open||live?'open':'')+'><summary><i>'+icon(live?'loader-circle':failed?'circle-stop':'circle-check')+'</i><b>'+esc(m.label)+'</b><span dir="ltr">'+esc(m.command)+'</span>'+(live?'<time data-at="'+m.at+'"></time>':'<small dir="ltr">'+(m.code!=null?'exit '+m.code+' · ':'')+esc(sec)+'</small>')+icon('chevron-down')+'</summary><div class="logbody" dir="ltr">'+(m.cwd?'<small>'+esc(m.cwd)+'</small>':'')+'<pre><b>'+esc(m.command)+'</b>\n'+esc(m.text)+'</pre></div></details>'
+ const live=m.status==='inProgress',failed=['declined','failed','interrupted'].includes(m.status);
+ const change=m.kind==='fileChange',run=m.kind==='commandExecution';
+ const glyph=live?'loader-circle':change?'pencil':run?'square-terminal':m.kind==='webSearch'?'search':'circle-check';
+ const name=live?m.label:change?'Updated':run?'Ran':m.kind==='webSearch'?'Explored':m.label;
+ const command=change?String(m.command||'').split(', ').map(path=>fileGlyph(path)+esc(shortPath(path))).join(' , '):esc(m.command);
+ const seconds=m.duration==null?'':(m.duration/1000).toFixed(1)+'s';
+ return '<details class="log '+(live?'running':failed?'bad':'')+'" data-key="'+esc(m.id)+'" '+(open?'open':'')+'><summary><i>'+icon(glyph)+'</i><b>'+esc(name)+'</b><span class="'+(change?'fileNames':'')+'" dir="ltr">'+command+'</span>'+(live?'<time data-at="'+m.at+'"></time>':failed?'<u>Failed</u>':'')+'</summary><div class="logbody" dir="ltr"><small>'+esc(m.cwd)+' '+(m.code!=null?'exit '+esc(m.code)+' · ':'')+esc(seconds)+'</small><pre><b>'+esc(m.command)+'</b>\n'+esc(m.text)+'</pre></div></details>'
 }
 async function loadProjects(){
  projects=await api('projects');studioRender(row());if(typeof renderProjectTree==='function')renderProjectTree();
  if(modal.open&&dialogType==='projects')update($('#projectList'),projects.map(x=>pathButton(x,true)).join(''))
 }
 function studioRender(r){
- update($('#path'),icon('laptop')+'<bdi dir="ltr">'+esc(r.cwd||'Select a project')+'</bdi>');
- $('#path').title=r.cwd||'';if(typeof renderProjectTree==='function')renderProjectTree();
+ $('#folderChip').title=r.cwd||'Select project';
+ if(typeof renderProjectTree==='function')renderProjectTree();
  update($('#heroFolder'),icon('folder-open')+'<bdi>'+esc(projectName())+'</bdi>'+icon('chevron-down'));
- update($('#access'),icon(r.full?'shield-alert':'shield-check')+(r.full?'Full access':'Read only')+icon('chevron-down'));
+ update($('#access'),icon(r.full?'shield-alert':'hand')+(r.full?'Full access':'Read only')+icon('chevron-down'));
  $('#access').classList.toggle('full',!!r.full);
  document.body.classList.toggle('agentEnabled',!!r.full);
  $('#agentMode').title=r.full?'Disable full agent access':'Enable full agent access';
  update($('#agentMode'),icon(r.full?'zap':'shield-check')+(r.full?'Agent with full access':'Agent access')+icon('chevron-down'));
  const cb=$('#continueCodexBtn');if(cb){cb.hidden=active===3||!r.account||!r.selected||!r.messages?.length;cb.dataset.i=active;cb.title='فرستادن این Chat به Codex'}
- const msg=r.busy?r.activity:r.starting?'Loading  اتصال':r.error?'Connection error':r.account?'Ready':'Not signed in';
- update($('#state'),(r.busy?'<i class="pulse"></i>':'')+'<bdi>'+esc(msg)+'</bdi>');
+ const msg=r.busy?r.activity:r.starting?'Connecting':r.error?'Connection error':r.account?'Ready':'Not signed in';
+ $('#accountSelect').title=name(active)+' · '+msg;
  if(view==='terminal')drawConsole();
  $('#history').classList.toggle('emptyLocal',!r.list.length);
  const identity=active+'|'+r.cwd;
@@ -94,7 +99,7 @@ async function fileView(id,include){
  if(which!==active||row().cwd!==cwd||view!=='files')return;
  if(include){
   if(f.text.length>59000)throw Error('This file is too large to attach as text.');
-  files[active]={name:id,text:f.text};attachment();return page('chat')
+  addDraftFiles(active,[{name:id,text:f.text}]);return page('chat')
  }
  preview={...f,cwd};epoch++;
  work.innerHTML='<div class="panehead"><button class="icon" data-act="files" title="Back">'+icon('arrow-right')+'</button><bdi dir="ltr">'+esc(f.rel)+'</bdi><button class="sub end" data-act="reloadEditor">Reload</button><button class="sub" data-act="'+(row().full?'saveFile':'access')+'">'+(row().full?'Save':'Enable editing')+'</button></div><textarea id="editor" dir="ltr" spellcheck="false"></textarea><div class="editorStatus"><span>UTF-8</span><span>'+num(f.size)+' bytes</span><span id="dirty"></span></div>';
@@ -104,8 +109,8 @@ async function fileView(id,include){
 }
 function promptAccess(){
  const r=row();
- show('AI assistant access','<div class="agentExplain">'+icon('terminal')+'<div><strong>Agent with full access</strong><p>The model can run PowerShell and CMD, read and edit files, and test results.</p></div></div><div dir="ltr" class="details">'+esc(r.cwd)+'</div><p>Full access به دستیار و Terminal اجازه می‌ده بدون تأیید تک‌تک Commands، در سطح دسترسی Account ویندوزت روی Filesی داخل و خارج پروژه کار کنن و به شبکه وصل بشن. فقط برای پروژهٔ قابل اعتماد فعالش کن.</p><p>This runs without a sandbox. Changing projects or closing the app returns to read-only mode.</p>'+btn('restrict','Read only','secondary')+btn('grant','Enable full access','primary'),'access');
- $('#content').dataset.cwd=r.cwd
+ show('AI assistant access','<div class="agentExplain">'+icon('terminal')+'<div><strong>Agent with full access</strong><p>The model can run PowerShell and CMD, read and edit files, and test results.</p></div></div><div dir="ltr" class="details">'+esc(r.cwd)+'</div><p>Full access allows commands, file changes outside this folder and network access without further approval. Only enable it for trusted work.</p><p>This choice is saved for this chat and project. A new chat starts in read-only mode.</p>'+btn('restrict','Read only','secondary')+btn('grant','Enable full access','primary'),'access');
+ $('#content').dataset.cwd=r.cwd;$('#content').accessThread=r.selected
 }
 async function studioAction(action,id){
  const r=row(),cwd=r.cwd;
@@ -130,9 +135,9 @@ async function studioAction(action,id){
    await sync();await loadProjects();await page(view);return;
   case 'access':return promptAccess();
   case 'grant':case 'restrict':{
-   await api('access',{cwd:$('#content').dataset.cwd,full:action==='grant'});modal.close();await sync();
+   await api('access',{thread:$('#content').accessThread,cwd:$('#content').dataset.cwd,full:action==='grant'});modal.close();await sync();
    if(preview){$('#editor').readOnly=!row().full;const b=$('.panehead .sub:last-child');b.dataset.act=row().full?'saveFile':'access';b.textContent=row().full?'Save':'Enable editing'}
-   return toast(action==='grant'?'Full access enabled for this project':'Read-only mode enabled')
+   return toast(action==='grant'?'Full access enabled for this chat':'Read-only mode enabled')
   }
   case 'demo':$('#cmd').value=shell==='cmd'?'cd':'Get-Location';$('#cmd').focus();return;
   case 'execute':{
@@ -170,6 +175,7 @@ document.addEventListener('keydown',e=>{
 });
 setInterval(()=>{if(!document.hidden&&view==='files'&&!preview)loadFiles().catch(()=>{})},2200);
 setInterval(()=>{if(!document.hidden)loadProjects().catch(()=>{})},15000);
+setTimeout(()=>document.body.classList.remove('booting'),10000);
 render();poll();loadProjects().then(()=>window.chrome?.webview?.postMessage('ready')).catch(e=>toast(e.message));
 
 async function continueInCodex(){const r=row();if(active===3||!r.selected||!r.messages?.length)throw Error('Open an active chat first.');const b=$('#continueCodexBtn');if(b)b.disabled=true;try{const x=await api('continueInCodex',{id:r.selected},active);toast('Chat به Codex منتقل شد. شناسهٔ جدید: '+String(x.id).slice(0,8))}finally{if(b)b.disabled=false}}

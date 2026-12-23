@@ -1,0 +1,106 @@
+/* Local Persian faces take precedence only for Arabic script. */
+@font-face{font-family:ZoodPersian;src:url(reg.woff2) format('woff2');font-weight:100 500;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:ZoodPersian;src:url(bold.woff2) format('woff2');font-weight:501 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+body,body.light,body :is(button,input,textarea,select,bdi,span,small,p,li,summary,h1,h2,h3,strong,.msg,.msg>div){font-family:ZoodPersian,"Segoe UI",sans-serif!important}
+body :is(pre,code,pre span,#editor,#cmd,.log summary span){font-family:ZoodPersian,Consolas,monospace!important}
+#messages .msg p:dir(rtl),#messages .msg>div:dir(rtl),#input:dir(rtl),#localBody .msg:dir(rtl){line-height:1.9;letter-spacing:normal;font-size:15px}
+body.booting main>:is(#center,#feed),body.booting aside>:is(#history,#projects){visibility:hidden}
+body.booting main:after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--muted);border-radius:50%;animation:waiting .9s linear infinite}
+@keyframes waiting{to{transform:rotate(360deg)}}
+body main{overflow:hidden}
+body #feed{overflow-anchor:none;scrollbar-gutter:stable;scroll-behavior:auto}
+#history details::details-content,#projects details::details-content{transition:none}
+body aside{padding-right:7px}
+aside .heading{margin:11px 6px 4px;min-height:25px}
+.fold{display:flex;justify-content:flex-start;gap:6px;align-items:center;font-size:12px;font-weight:600;color:var(--muted);padding:4px;flex:1}
+.fold svg{width:12px}
+.fold[aria-expanded=false] svg{transform:rotate(-90deg)}
+body aside #history,body aside #projects{min-height:34px;max-height:none;scrollbar-gutter:stable;overflow:auto;padding-right:3px}
+body aside #history{flex:1.25 1 0%}
+body aside #projects{flex:1 1 0%}
+aside footer{margin-top:auto}
+body aside #history summary{padding:5px 9px;color:var(--muted);font-size:12px}
+aside .history,aside .recentChat{height:32px}
+aside .history button:first-child{font-size:13px;font-weight:500;min-width:0}
+#history .history.selected{background:var(--border)}
+#history .history.selected:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+aside #teamState{color:var(--accent);font-size:11px;text-transform:capitalize}
+aside #teamState:empty{display:none}
+body header #accountSelect{display:flex;align-items:center;gap:6px;width:auto;min-width:0;max-width:none;padding:3px 7px 3px 4px;font-size:12px;height:29px;white-space:nowrap;flex:none}
+#accountSelect>svg{width:12px;color:var(--muted)}
+#accountSelect[aria-expanded=true]{background:var(--border)}
+.profileBadge{display:inline-grid;place-items:center;flex:none;height:30px;width:30px;font-weight:600;font-size:13px;border-radius:10px;background:color-mix(in srgb,var(--tone) 15%,var(--surface));color:color-mix(in srgb,var(--tone) 60%,var(--f))}
+.profileBadge svg{width:16px;height:16px}
+#accountSelect .profileBadge{width:21px;height:21px;border-radius:7px;font-size:11px}
+#accountMenu{position:absolute;right:135px;top:44px;z-index:45;width:min(315px,88%);border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:6px;box-shadow:0 12px 40px #0003}
+.menuCaption{font-size:12px;color:var(--muted);padding:8px 10px}
+.profiles{max-height:52vh;overflow:auto}
+.profileRow{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:11px;padding:11px 10px;color:var(--f);text-align:left;border-radius:10px}
+.profileRow.current,.profileRow:hover,.teamMember:hover{background:var(--hover)}
+.profileInfo{display:grid;min-width:0;gap:2px;flex:1;font-size:13px}
+.profileInfo small,.profileInfo strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.profileRow svg,.quiet svg,.themeOptions svg,.teamForm svg,#teamStatus svg{width:16px;height:16px;flex:none}
+.profileInfo small,.teamForm small,.teamMember small,.statusDot{font-size:12px;color:var(--muted)}
+.menuFoot,.sectionTitle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.menuFoot{padding:6px 4px 2px;border-top:1px solid var(--border);margin-top:5px}
+.quiet,.themeOptions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;color:var(--f);padding:7px 10px;border-radius:9px;font-size:12px}
+.quiet:hover,.themeOptions button:hover{background:var(--border)}
+#modal:is([data-kind=settings],[data-kind=teamStatus],[data-kind=teamSetup]){width:min(560px,92vw);max-height:88dvh;overflow:auto;padding:0;background:var(--base);border:1px solid var(--border);border-radius:19px;box-shadow:0 18px 70px #0005}
+#modal::backdrop{background:#0007;backdrop-filter:blur(5px)}
+#modal:is([data-kind=settings],[data-kind=teamStatus],[data-kind=teamSetup]) .dialoghead{position:sticky;top:0;background:var(--base);z-index:2;padding:15px 20px;margin:0;font-size:16px;border-bottom:1px solid var(--border)}
+#modal:is([data-kind=settings],[data-kind=teamStatus],[data-kind=teamSetup]) #content{padding:18px 20px 10px}
+.settingsBody h3,.teamForm h3{margin:0;font-size:13px;font-weight:600}
+.settingsBlock,.sectionTitle{margin-bottom:12px}
+.settingsBlock{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}
+.themeOptions{display:flex;padding:3px;border-radius:11px;background:var(--surface);border:1px solid var(--border)}
+.themeOptions button{color:var(--muted);text-transform:capitalize}
+.themeOptions [aria-pressed=true]{color:var(--f);background:var(--base);box-shadow:0 1px 5px #0002}
+#profileList,#members{background:var(--surface);border-radius:13px;border:1px solid var(--border);overflow:hidden}
+#profileList .profileRow,#members .profileRow{padding:12px 14px;border-radius:0}
+.profileRow+.profileRow{border-top:1px solid var(--border)}
+.statusDot:before{content:"";display:inline-block;width:6px;height:6px;background:var(--ok);border-radius:50%;margin-right:5px}
+.sectionTitle .quiet,#profileList .quiet{border:1px solid var(--border);background:var(--hover)}
+#profileList .quiet:hover,.sectionTitle .quiet:hover{background:var(--border)}
+#profileList .newlyAdded{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+#notice:not(:empty){display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:7px 0 0}
+#notice .sub{padding:4px 8px;display:inline-flex;gap:5px;align-items:center;color:var(--f);border:1px solid var(--border)}
+#notice svg{width:14px;height:14px}
+.teamForm{display:grid;gap:12px}
+.teamForm .sectionTitle{margin:0}
+.teamProject{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.teamFields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.teamFields label,.teamForm>label:not(.teamPermission){display:grid;gap:7px;font-size:13px;min-width:0}
+.teamForm select,.teamForm textarea{background:var(--surface);color:var(--f);border-radius:10px;padding:9px;border:1px solid var(--border);max-width:100%;min-width:0}
+.teamForm textarea{resize:vertical;min-height:82px;width:100%}
+.teamForm .teamPermission{display:flex;gap:7px;align-items:center}
+#members{max-height:170px;overflow:auto}
+#members label{cursor:pointer}
+.teamForm input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent)}
+#startTeam{background:#087fac;color:white;justify-content:center;padding:11px;border-radius:10px}
+#teamStatus .sectionTitle b{display:flex;align-items:center;gap:7px;text-transform:capitalize}
+.teamMember{width:100%;display:flex;align-items:center;gap:12px;padding:14px 8px;border-top:1px solid var(--border);text-align:start}
+.teamMember>span:nth-child(2){min-width:0;display:grid;gap:4px;flex:1;overflow-wrap:anywhere}
+#teamStatus p{overflow-wrap:anywhere}
+#messages .toolGroup{margin:16px 0;color:var(--muted)}
+.toolGroup>summary{display:flex;align-items:center;gap:7px;width:fit-content;padding:6px 8px 6px 0;list-style:none;cursor:pointer;font-size:13px}
+.toolGroup>summary svg{width:15px;height:15px}
+.toolGroup[open]>summary svg:first-child{transform:rotate(90deg)}
+.toolGroup>summary:hover{color:var(--f)}
+.failureCount{color:var(--bad,#ef6868)}
+#messages .toolGroup .log{margin:0 0 0 7px;border-left:1px solid var(--border);padding:4px 0 4px 13px}
+@media(max-width:1020px){#accountSelect>span:nth-child(2){display:none}#accountMenu{right:60px}}
+@media(max-height:630px){body .brand{height:38px}aside .heading{margin-top:3px}aside .new{height:29px}}
+
+#history .history{gap:6px}
+#history .history:not(.selected){padding-left:20px}
+#history .history .icon{opacity:0}
+#history .history:is(:hover,:focus-within) .icon{opacity:1}
+#accountMenu .profiles .profileRow{border:0;outline-offset:-2px}
+#modal #content .teamForm textarea{min-height:84px;height:90px;background:var(--surface)}
+#modal[data-kind=teamSetup] .teamForm{gap:9px}
+.teamForm .teamPermission+small{font-size:11px}
+#modal[data-kind=teamSetup] #startTeam{position:sticky;bottom:0}
+#modal[data-kind=teamSetup] #members .profileRow{padding:7px 12px}
+#modal[data-kind=teamSetup] #members{max-height:128px}
+#messages .mediaGrid .chatAttachment{min-height:64px}
+#messages .mediaGrid:not(:has(:nth-child(2))) .chatAttachment{height:clamp(120px,24vh,240px);max-width:100%;object-fit:contain;object-position:left}

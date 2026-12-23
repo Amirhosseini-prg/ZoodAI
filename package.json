@@ -1,7 +1,7 @@
 {
   "name": "zoodai",
   "scripts": {
-    "test": "node tests/checks.cjs",
+    "test": "node tests/checks.cjs && node tests/workbench.cjs",
     "assets": "cd src && node assets.cjs"
   },
   "private": true,

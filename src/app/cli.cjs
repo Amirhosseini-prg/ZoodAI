@@ -19,11 +19,11 @@ const commands={
  '/access read':'Return to read-only mode',
  '/cmd TEXT':'Run in Command Prompt in the chosen project',
  '/ps TEXT':'Run with PowerShell in the chosen project',
- '/login 1':'Sign in through OpenAI in the browser (1, 2 or 3)',
+ '/login 1':'Sign in through OpenAI in the browser by profile number',
  '/switch 2':'Select a profile manually',
  '/usage':'Accounts, remaining allowance and reset times',
- '/refresh':'Refresh all three profiles',
- '/mcp':'Check the three shared notebook connections',
+ '/refresh':'Refresh all profiles',
+ '/mcp':'Check the shared notebook connections',
  '/note':'Read the shared note. /note TEXT replaces it',
  '/new':'Start a new conversation on this profile',
  '/history':'List terminal conversations on this profile',
@@ -38,7 +38,12 @@ const commands={
 };
 const keys=Object.keys(commands).map(x=>x.split(' ')[0]);
 const faDigits=s=>String(s).replace(/[۰-۹]/g,n=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(n)).replace(/[٠-٩]/g,n=>'٠١٢٣٤٥٦٧٨٩'.indexOf(n));
-const profile=t=>{if(!/^[123]$/.test(faDigits(t)))throw Error('Choose profile 1, 2 or 3.');return Number(faDigits(t))-1};
+const profileTotal=require('./profiles.cjs').count(p.join(process.env.LOCALAPPDATA,'TrioDesk','data'));
+const profile=t=>{
+ const n=Number(faDigits(t));
+ if(!Number.isSafeInteger(n)||n<1||n>profileTotal)throw Error('Choose an existing profile.');
+ return n-1
+};
 function help(){
  print(mint('  ZoodAI CLI '+require('./version.json'))+'   |   Chat with Codex from this terminal');
  print('  Type a message and press Enter. Tab completes commands.');
@@ -76,8 +81,8 @@ async function main(){
  }
  acquire();
  process.on('exit',()=>{try{if(fs.readFileSync(lock,'utf8')===String(process.pid))fs.unlinkSync(lock)}catch{}});
- const rooms=[1,2,3].map(i=>{const r=new Room(root,i);r.terminal=true;return r});
- const models=['','',''];
+ const rooms=Array.from({length:profileTotal},(_,j)=>j+1).map(i=>{const r=new Room(root,i);r.terminal=true;return r});
+ const models=rooms.map(()=>'');
  const folders=ws.discovery(root);
  let projectList=folders.list();
  for(const r of rooms)r.state.cwd=projectList[0]?.dir||r.rpc?.cwd;
@@ -88,7 +93,7 @@ async function main(){
  const status=r=>r.state.error?'offline':r.state.pending?'waiting for browser':r.state.account?one(r.state.account.email||r.state.account.planType):'signed out';
  const mcp=r=>r.state.mcp==null?'checking':r.state.mcp?'connected':'offline';
  function dashboard(){
-  print();print(mint('  Z O O D A I  '+require('./version.json'))+'   '+dim(' /  Codex CLI     •     3 profiles     •     local MCP'));
+  print();print(mint('  Z O O D A I  '+require('./version.json'))+'   '+dim(' /  Codex CLI     •     '+rooms.length+' profiles     •     local MCP'));
   print(dim('  '+'─'.repeat(Math.max(20,Math.min(70,(process.stdout.columns||78)-5)))));
   rooms.forEach((r,i)=>{
    const a=r.state.account;
@@ -194,7 +199,7 @@ async function main(){
    }
    case '/access':
     if(arg==='full'){
-     confirmFull=true;return print(warn('  Full Windows user access, network and commands outside this project without individual prompts. Type YES to allow for '+one(r.state.cwd)+'.'))
+     confirmFull=true;return print(warn('  Full Windows user access, network and commands outside this project without individual prompts. This permission is saved for the chat. Type YES to allow for '+one(r.state.cwd)+'.'))
     }
     if(arg==='read')ws.access(r,{cwd:r.state.cwd,full:false});
     return print('  '+(r.state.full?'Full access':'Read only. Use /access full to enable commands.'));
@@ -237,7 +242,7 @@ async function main(){
     if(!arg)return print(clean(fs.existsSync(note)?fs.readFileSync(note,'utf8'):'  Shared notebook is empty.'));
     const data=text.slice(first.length).trim();
     if(data.length>18000)throw Error('Shared note is too long.');
-    save(note,data);return print('  Saved to the shared notebook for all 3 profiles.')
+    save(note,data);return print('  Saved to the shared notebook for all profiles.')
    }
    case '/new':r.choose(null);return print('  New conversation. Type your first message.');
    case '/history':if(!r.chats.length)return print('  No terminal conversations yet.');
@@ -258,7 +263,7 @@ async function main(){
  try{
   print(dim('  Connecting to Codex…'));
   let ticks=0;
-  const spinner=tty?setInterval(()=>out('\r  '+mint(['|','/','-','\\'][ticks++%4])+'  Profiles ready: '+rooms.filter(r=>!r.state.starting).length+'/3'),160):null;
+  const spinner=tty?setInterval(()=>out('\r  '+mint(['|','/','-','\\'][ticks++%4])+'  Profiles ready: '+rooms.filter(r=>!r.state.starting).length+'/'+rooms.length),160):null;
   try{await Promise.all(rooms.map(r=>r.boot()))}
   finally{clearInterval(spinner);if(tty){rl.cursorTo(process.stdout,0);rl.clearLine(process.stdout,0)}}
   dashboard();

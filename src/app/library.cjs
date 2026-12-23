@@ -19,15 +19,15 @@ function list(dir){
 function extract(item){
  if(item.type==='agentMessage')return {role:'assistant',text:String(item.text||'')};
  if(item.type!=='userMessage')return null;
- const content=item.content||[],image=content.find(x=>['image','input_image','localImage'].includes(x.type));
- const attachment=(()=>{if(!image)return null;let data=image.image_url||image.url||image.data;if(typeof data==='string'&&data.startsWith('data:'))return {name:'Image',type:data.slice(5,data.indexOf(';'))||'image/png',dataUrl:data};if(typeof data==='string'&&fs.existsSync(data)){try{return {name:path.basename(data),type:'image/'+(path.extname(data).slice(1)||'png'),dataUrl:'data:image/'+(path.extname(data).slice(1)||'png')+';base64,'+fs.readFileSync(data).toString('base64')}}catch{}}return null})();
+ const content=item.content||[],images=content.filter(x=>['image','input_image','localImage'].includes(x.type));
+ const attachments=images.map(image=>{let data=image.image_url||image.url||image.data;if(typeof data==='string'&&data.startsWith('data:'))return {name:'Image',type:data.slice(5,data.indexOf(';'))||'image/png',dataUrl:data};if(typeof data==='string'&&fs.existsSync(data)){try{return {name:path.basename(data),type:'image/'+(path.extname(data).slice(1)||'png'),dataUrl:'data:image/'+(path.extname(data).slice(1)||'png')+';base64,'+fs.readFileSync(data).toString('base64')}}catch{}}return null}).filter(Boolean);
  const text=content.map(x=>{
   if(x.type==='text'||x.type==='input_text')return String(x.text||'');
-  if(['image','input_image','localImage'].includes(x.type))return '[Image]';
+  if(['image','input_image','localImage'].includes(x.type))return attachments.length?'':'[Image]';
   if(['audio','localAudio'].includes(x.type))return '[صدا]';
   return x.name?String(x.name):''
  }).join('\n').trim();
- return {role:'user',text:text||'[Image attachment]',...(attachment?{attachment}:{})}
+ return {role:'user',text,...(attachments.length?{attachments}:{})}
 }
 async function fallback(dir,relative){
  if(!relative||!fs.existsSync(relative))return [];

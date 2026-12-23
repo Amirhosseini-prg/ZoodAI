@@ -1,23 +1,25 @@
 'use strict';
 const palette=$('#commands'),query=$('#query'),items=$('#items');
 const definitions=[
- ['codex','All  chatsهای Local Codex','layers'],
- ['projects','Folder‌های Codex و Local projects','folder-open'],
+ ['team','Create a team or view its activity','layers'],
+ ['settings','Appearance and accounts','settings'],
+ ['codex','Local Codex chats','layers'],
+ ['projects','Codex folders and local projects','folder-open'],
  ['files','Project files','files'],
  ['terminal','Open terminal','square-terminal'],
- ['access','Project access','shield-check'],
- ['chat','Go to  Chat','message-square'],
+ ['access','Chat access','shield-check'],
+ ['chat','Go to chat','message-square'],
  ['usage','Usage and reset times for all accounts','circle-check'],
  ['switch','Choose an account','refresh-cw'],
  ['login','Sign in with ChatGPT','log-in'],
  ['new','New chat','square-pen'],
- ['mcp','Shared notes و connection status','notebook-pen'],
+ ['mcp','Shared notes and connection status','notebook-pen'],
  ['skills','Codex skills for this project','sparkles'],
  ['plugins','Codex plugins and apps','layers'],
  ['model','Choose model','code-xml'],
  ['history','Search chats','search'],
- ['file','Attach a text file','file-text'],
- ['stop','Stop پاسخ Loading  Run','square'],
+ ['file','Attach images or files','file-text'],
+ ['stop','Stop the current response','square'],
  ['refresh','Refresh account status','refresh-cw'],
  ['theme','Toggle light and dark theme','sun'],
  ['cancel','Cancel pending sign-in','x'],
@@ -33,10 +35,10 @@ function available(){
  for(const [cmd,desc,ic] of definitions){
   list.push({cmd,desc,ic});
   if(['switch','login','logout','cancel'].includes(cmd)){
-   for(const [i,r] of rooms.entries()){
+   for(const i of profileSlots()){const r=rooms[i];
     if(cmd==='login'&&(r.account||r.pending)||cmd==='logout'&&!r.account||cmd==='cancel'&&!r.pending)continue;
     const detail=cmd==='switch'?(r.account?.email||'Not signed in'):cmd==='login'?'Sign in to account':cmd==='cancel'?'Cancel sign-in':'Sign out';
-    list.push({cmd:cmd+' '+(i+1),desc:name(i)+' · '+detail,ic,i})
+    list.push({cmd:cmd+' '+profileNumber(i),desc:name(i)+' · '+detail,ic,i})
    }
   }
  }
@@ -73,7 +75,7 @@ function openCommands(seed=''){
  query.focus();query.setSelectionRange(seed.length,seed.length);filter()
 }
 function usage(){
- const rows=rooms.slice(0,3).map((r,i)=>{const limits=r.limits||[],primary=limits[0],weekly=limits[1],left=w=>w?Math.max(0,Math.round(100-(w.usedPercent||0))):null;return '<section class="usagePopoverCard" style="--tone:'+tone(i)+'"><div class="usagePopHead"><span class="avatar">'+num(i+1)+'</span><div><b>'+name(i)+'</b><small dir="ltr">'+esc(r.account?.email||'Not signed in')+'</small></div><span class="usageStatus">'+(r.account?'Connected':'Signed out')+'</span></div>'+(r.account?'<div class="usageSource">Usage source: '+esc(r.account.planType||'Your plan')+'</div><div class="usageLine"><span>5-hour limit</span><strong>'+(left(primary)==null?'—':num(left(primary))+'% left')+'</strong></div><div class="usageBar"><i style="width:'+(left(primary)||0)+'%"></i></div><div class="usageLine"><span>Weekly limit</span><strong>'+(left(weekly)==null?'—':num(left(weekly))+'% left')+'</strong></div><div class="usageBar"><i style="width:'+(left(weekly)||0)+'%"></i></div><div class="usageLine credits"><span>Credits</span><strong>0 credits</strong></div>':'<div class="usageSignedOut">Sign in to view limits</div>')+'</section>'}).join('');
+ const rows=profileSlots().map(i=>{const r=rooms[i],limits=r.limits||[],primary=limits[0],weekly=limits[1],left=w=>w?Math.max(0,Math.round(100-(w.usedPercent||0))):null;return '<section class="usagePopoverCard" style="--tone:'+tone(i)+'"><div class="usagePopHead"><span class="avatar">'+num(profileNumber(i))+'</span><div><b>'+name(i)+'</b><small dir="ltr">'+esc(r.account?.email||'Not signed in')+'</small></div><span class="usageStatus">'+(r.account?'Connected':'Signed out')+'</span></div>'+(r.account?'<div class="usageSource">Usage source: '+esc(r.account.planType||'Your plan')+'</div><div class="usageLine"><span>5-hour limit</span><strong>'+(left(primary)==null?'—':num(left(primary))+'% left')+'</strong></div><div class="usageBar"><i style="width:'+(left(primary)||0)+'%"></i></div><div class="usageLine"><span>Weekly limit</span><strong>'+(left(weekly)==null?'—':num(left(weekly))+'% left')+'</strong></div><div class="usageBar"><i style="width:'+(left(weekly)||0)+'%"></i></div><div class="usageLine credits"><span>Credits</span><strong>0 credits</strong></div>':'<div class="usageSignedOut">Sign in to view limits</div>')+'</section>'}).join('');
  show('Usage', '<div class="usagePopover">'+rows+'<button class="manageUsage" data-act="refresh" data-i="'+active+'">Refresh usage</button></div>','usage');
 }
 async function dispatchCommand(value){
@@ -81,8 +83,8 @@ async function dispatchCommand(value){
  if(!q)return openCommands();
  const [cmd,arg,extra]=q.split(' ');
  const takesId=['login','logout','switch','cancel','usage'].includes(cmd);
- if(!definitions.some(d=>d[0]===cmd)||extra||arg&&(!takesId||!/^[1-3]$/.test(arg)))return openCommands('/'+q);
- const i=arg?Number(arg)-1:active;
+ if(!definitions.some(d=>d[0]===cmd)||extra||arg&&(!takesId||!/^[1-9]\d*$/.test(arg)||Number(arg)>profileSlots().length))return openCommands('/'+q);
+ const i=arg?profileSlots()[Number(arg)-1]:active;
  if(['login','switch','logout','cancel'].includes(cmd)&&!arg)return openCommands('/'+cmd+' ');
  switch(cmd){
   case 'codex':case 'chat':case 'files':case 'terminal':return page(cmd);
@@ -104,11 +106,11 @@ async function dispatchCommand(value){
   case 'history':
    document.body.classList.remove('collapsed');
    if(innerWidth<=780)document.body.classList.add('opened');
-   $('#find').hidden=false;$('#find').focus();historyList();break;
+   foldSection('history',true);$('#find').hidden=false;$('#find').focus();historyList();break;
   case 'model':await act('models',i);break;
   case 'stop':if(!rooms[i].busy)throw Error('No response is running.');await api('stop',{},i);await sync();break;
   case 'help':
-   show('Commands help','<p>Press / in an empty composer or Ctrl + / anywhere to open Commands. Use numbers 1 to 3 to choose an account. For example, <bdi>/switch 2</bdi> selects the second account. Prefix text that starts with / with //.</p>'+definitions.map(([c,t])=>'<div class="helprow">'+esc(t)+'<code dir="ltr">/'+c+(['login','switch','logout','cancel'].includes(c)?' 1':'')+'</code></div>').join(''));break;
+   show('Commands help','<p>Press / in an empty composer or Ctrl + / anywhere to open Commands. Use a profile number to choose an account. For example, <bdi>/switch 2</bdi> selects the second account. Prefix text that starts with / with //.</p>'+definitions.map(([c,t])=>'<div class="helprow">'+esc(t)+'<code dir="ltr">/'+c+(['login','switch','logout','cancel'].includes(c)?' 1':'')+'</code></div>').join(''));break;
   default:await act(cmd,i)
  }
 }
